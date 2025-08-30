@@ -24,7 +24,7 @@ impl State {
         Ok(())
     }
 
-    pub const fn kmph_abs(&self) -> f32 {
-        (self.speed * 3.6).abs()
+    pub const fn kmph_abs_chopped(&self) -> i32 {
+        (self.speed * 3.6).abs() as i32
     }
 }

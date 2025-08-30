@@ -1,15 +1,15 @@
-use crate::map_err_anyhow::MapErrAnyhow;
-use crate::resources::Fonts;
-use crate::state::State;
+use crate::{map_err_anyhow::MapErrAnyhow, resources::Fonts, state::State};
 use anyhow::Result;
-use sdl2::event::Event;
-use sdl2::pixels::Color;
-use sdl2::rect::Rect;
-use sdl2::render::{BlendMode, Canvas, TextureCreator};
-use sdl2::surface::Surface;
-use sdl2::ttf::Font;
-use sdl2::video::{Window, WindowContext};
-use sdl2::{EventPump, Sdl, VideoSubsystem};
+use sdl2::{
+    EventPump, Sdl, VideoSubsystem,
+    event::Event,
+    pixels::Color,
+    rect::Rect,
+    render::{BlendMode, Canvas, TextureCreator},
+    surface::Surface,
+    ttf::Font,
+    video::{Window, WindowContext},
+};
 use std::time::Duration;
 
 pub struct Engine {
@@ -73,14 +73,9 @@ impl Engine {
     }
 
     pub fn draw_speed(&mut self, state: &State, fonts: &Fonts) -> Result<()> {
-        let chopped = state.kmph_abs() as i32;
+        let text = state.kmph_abs_chopped().to_string();
 
-        self.draw_font_centered(
-            &fonts.regular,
-            chopped.to_string(),
-            Self::CENTER,
-            Self::FOREGROUND,
-        )
+        self.draw_font_centered(&fonts.regular, text, Self::CENTER, Self::FOREGROUND)
     }
 
     pub fn sleep() {

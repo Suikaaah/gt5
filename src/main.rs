@@ -11,7 +11,7 @@ fn detail() -> anyhow::Result<()> {
         //let mut buf = String::new();
         //std::io::stdin().read_line(&mut buf)?;
         //u32::from_str_radix(&buf, 16)?;
-        0x2500
+        0x2E54
     };
 
     let mut engine = Engine::new()?;
