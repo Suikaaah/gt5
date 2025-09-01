@@ -7,16 +7,11 @@ mod state;
 fn detail() -> anyhow::Result<()> {
     use {engine::Engine, resources::Resources, state::State};
 
-    let process_id = {
-        //let mut buf = String::new();
-        //std::io::stdin().read_line(&mut buf)?;
-        //u32::from_str_radix(&buf, 16)?;
-        0x2E54
-    };
+    const PROCESS_ID: u32 = 0x3308;
 
     let mut engine = Engine::new()?;
     let resources = Resources::new()?;
-    let mut state = State::new(process_id)?;
+    let mut state = State::new(PROCESS_ID)?;
     let fonts = resources.load_fonts()?;
 
     'main_loop: loop {

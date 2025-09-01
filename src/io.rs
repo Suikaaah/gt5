@@ -37,7 +37,7 @@ pub fn _write<T>(process: HANDLE, value: &T, address: u64) -> Result<()> {
     .map_err_anyhow()
 }
 
-pub fn _is_down(vkey: VIRTUAL_KEY) -> bool {
+pub fn is_down(vkey: VIRTUAL_KEY) -> bool {
     unsafe { winkam::GetAsyncKeyState(vkey.0 as i32) }.cast_unsigned() >> 15 != 0
 }
 

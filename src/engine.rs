@@ -8,7 +8,7 @@ use sdl2::{
     render::{BlendMode, Canvas, TextureCreator},
     surface::Surface,
     ttf::Font,
-    video::{Window, WindowContext},
+    video::{Window, WindowContext, WindowPos},
 };
 use std::time::Duration;
 
@@ -22,12 +22,11 @@ pub struct Engine {
 
 impl Engine {
     const TITLE: &str = "gt5";
-    const WIDTH: u32 = 124;
-    const HEIGHT: u32 = 42;
-    const CENTER: (i32, i32) = (Self::WIDTH as i32 / 2, Self::HEIGHT as i32 / 2);
+    const INIT_WIDTH: u32 = 64;
+    const INIT_HEIGHT: u32 = 64;
     const POLLING_RATE: Duration = Duration::from_millis(1000 / 60);
     const BACKGROUND: Color = Color::RGB(0x00, 0x00, 0x00);
-    const FOREGROUND: Color = Color::RGB(0xD2, 0x00, 0x00);
+    const FOREGROUND: Color = Color::RGB(0x00, 0xFF, 0x00);
 
     pub fn new() -> Result<Self> {
         let context = sdl2::init().map_err_anyhow()?;
@@ -35,10 +34,9 @@ impl Engine {
         let video = context.video().map_err_anyhow()?;
 
         let mut canvas = video
-            .window(Self::TITLE, Self::WIDTH, Self::HEIGHT)
-            .position(510, 967)
+            .window(Self::TITLE, Self::INIT_WIDTH, Self::INIT_HEIGHT)
+            .position(510, 965)
             .borderless()
-            .always_on_top()
             .build()?
             .into_canvas()
             .accelerated()
@@ -65,8 +63,15 @@ impl Engine {
         self.canvas.set_draw_color(Self::BACKGROUND);
         self.canvas.clear();
 
-        self.draw_speed(state, fonts)?;
+        if state.window_update() {
+            println!("window updated");
+            let rect = state.rect();
+            let window = self.canvas.window_mut();
+            window.set_position(WindowPos::Positioned(rect.x), WindowPos::Positioned(rect.y));
+            window.set_size(rect.w as u32, rect.h as u32)?;
+        }
 
+        self.draw_speed(state, fonts)?;
         self.canvas.present();
 
         Ok(())
@@ -74,8 +79,10 @@ impl Engine {
 
     pub fn draw_speed(&mut self, state: &State, fonts: &Fonts) -> Result<()> {
         let text = state.kmph_abs_chopped().to_string();
+        let rect = state.rect();
+        let pos = (rect.w / 2, rect.h / 2);
 
-        self.draw_font_centered(&fonts.regular, text, Self::CENTER, Self::FOREGROUND)
+        self.draw_font_centered(&fonts.regular, text, pos, Self::FOREGROUND)
     }
 
     pub fn sleep() {
