@@ -11,7 +11,8 @@ sdl2 = { version = "0.38.0", features = ["ttf"] }
 version = "0.61.3"
 features = [
     "Win32_System_Diagnostics_Debug",
-    "Win32_UI_WindowsAndMessaging",
+    "Win32_System_ProcessStatus",
     "Win32_System_Threading",
-    "Win32_UI_Input_KeyboardAndMouse"
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_UI_WindowsAndMessaging",
 ]

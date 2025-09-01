@@ -25,8 +25,8 @@ impl Engine {
     const INIT_WIDTH: u32 = 64;
     const INIT_HEIGHT: u32 = 64;
     const POLLING_RATE: Duration = Duration::from_millis(1000 / 60);
-    const BACKGROUND: Color = Color::RGB(0x00, 0x00, 0x00);
-    const FOREGROUND: Color = Color::RGB(0x00, 0xFF, 0x00);
+    const BACKGROUND: Color = Color::RGB(0x10, 0x10, 0x10);
+    const FOREGROUND: Color = Color::RGB(0xCC, 0xD3, 0xEF);
 
     pub fn new() -> Result<Self> {
         let context = sdl2::init().map_err_anyhow()?;
@@ -64,7 +64,6 @@ impl Engine {
         self.canvas.clear();
 
         if state.window_update() {
-            println!("window updated");
             let rect = state.rect();
             let window = self.canvas.window_mut();
             window.set_position(WindowPos::Positioned(rect.x), WindowPos::Positioned(rect.y));

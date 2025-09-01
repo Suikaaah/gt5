@@ -1,7 +1,10 @@
 use crate::map_err_anyhow::MapErrAnyhow;
 use anyhow::Result;
+use anyhow::bail;
 use std::ffi::{CString, c_void};
+use windows::Win32::Foundation::HMODULE;
 use windows::Win32::System::Diagnostics::Debug as windbg;
+use windows::Win32::System::ProcessStatus as winps;
 use windows::Win32::System::Threading as winthr;
 use windows::Win32::UI::Input::KeyboardAndMouse::{self as winkam, VIRTUAL_KEY};
 use windows::Win32::UI::WindowsAndMessaging as winmsg;
@@ -15,10 +18,8 @@ pub fn read<T>(process: HANDLE, value: &mut T, address: u64) -> Result<()> {
     let address = address as *const c_void;
     let buffer_ptr = value as *mut T as *mut c_void;
 
-    unsafe {
-        windbg::ReadProcessMemory(process, address, buffer_ptr, std::mem::size_of::<T>(), None)
-    }
-    .map_err_anyhow()
+    unsafe { windbg::ReadProcessMemory(process, address, buffer_ptr, size_of::<T>(), None) }
+        .map_err_anyhow()
 }
 
 pub fn read_f32_be(process: HANDLE, address: u64) -> Result<f32> {
@@ -31,10 +32,8 @@ pub fn _write<T>(process: HANDLE, value: &T, address: u64) -> Result<()> {
     let address = address as *const c_void;
     let buffer_ptr = value as *const T as *const c_void;
 
-    unsafe {
-        windbg::WriteProcessMemory(process, address, buffer_ptr, std::mem::size_of::<T>(), None)
-    }
-    .map_err_anyhow()
+    unsafe { windbg::WriteProcessMemory(process, address, buffer_ptr, size_of::<T>(), None) }
+        .map_err_anyhow()
 }
 
 pub fn is_down(vkey: VIRTUAL_KEY) -> bool {
@@ -59,4 +58,66 @@ where
     }
 
     Ok(())
+}
+
+pub fn get_process(name: &str) -> Result<u32> {
+    for process in enum_processes()? {
+        if let Ok(obtained) = get_process_name(process)
+            && obtained == name
+        {
+            return Ok(process);
+        }
+    }
+
+    bail!("{name} was not found")
+}
+
+fn enum_processes() -> Result<Vec<u32>> {
+    const PROCESSES: usize = 1024;
+
+    let mut processes = vec![0; PROCESSES];
+    let mut bytes_needed = 0;
+
+    unsafe {
+        winps::EnumProcesses(
+            processes.as_mut_ptr(),
+            (processes.len() * size_of::<u32>()) as u32,
+            &mut bytes_needed,
+        )?;
+    }
+
+    let len = bytes_needed as usize / size_of::<u32>();
+    processes.truncate(len);
+
+    Ok(processes)
+}
+
+fn get_process_name(id: u32) -> Result<String> {
+    const NAME_BYTES: usize = 1024;
+
+    let process = open_process(id)?;
+    let mut module = HMODULE::default();
+    let mut bytes_needed = 0;
+    let mut name = vec![0; NAME_BYTES];
+
+    unsafe {
+        winps::EnumProcessModulesEx(
+            process,
+            &mut module,
+            size_of_val(&module) as u32,
+            &mut bytes_needed,
+            winps::LIST_MODULES_ALL,
+        )?;
+
+        winps::GetModuleBaseNameA(process, Some(module), name.as_mut_slice());
+        windows::Win32::Foundation::CloseHandle(process)?;
+    }
+
+    match name.iter().position(|byte| byte == &0) {
+        None => bail!("no null found"),
+        Some(pos) => name.truncate(pos + 1),
+    }
+
+    let name = CString::from_vec_with_nul(name)?;
+    Ok(name.into_string()?)
 }
