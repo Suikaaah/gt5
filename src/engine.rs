@@ -36,6 +36,7 @@ impl Engine {
         let mut canvas = video
             .window(Self::TITLE, Self::INIT_WIDTH, Self::INIT_HEIGHT)
             .position(510, 965)
+            .always_on_top()
             .borderless()
             .build()?
             .into_canvas()

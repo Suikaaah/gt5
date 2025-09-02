@@ -1,14 +1,15 @@
 use crate::map_err_anyhow::MapErrAnyhow;
-use anyhow::Result;
-use anyhow::bail;
+use anyhow::{Result, bail};
 use std::ffi::{CString, c_void};
-use windows::Win32::Foundation::HMODULE;
 use windows::Win32::System::Diagnostics::Debug as windbg;
 use windows::Win32::System::ProcessStatus as winps;
 use windows::Win32::System::Threading as winthr;
 use windows::Win32::UI::Input::KeyboardAndMouse::{self as winkam, VIRTUAL_KEY};
 use windows::Win32::UI::WindowsAndMessaging as winmsg;
-use windows::{Win32::Foundation::HANDLE, core::PCSTR};
+use windows::{
+    Win32::Foundation::{HANDLE, HMODULE},
+    core::PCSTR,
+};
 
 pub fn open_process(id: u32) -> Result<HANDLE> {
     unsafe { winthr::OpenProcess(winthr::PROCESS_ALL_ACCESS, false, id) }.map_err_anyhow()

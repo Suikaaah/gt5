@@ -7,9 +7,9 @@ mod state;
 fn detail() -> anyhow::Result<()> {
     use {engine::Engine, resources::Resources, state::State};
 
+    let mut state = State::new(io::get_process("rpcs3.exe")?)?;
     let mut engine = Engine::new()?;
     let resources = Resources::new()?;
-    let mut state = State::new(io::get_process("rpcs3.exe")?)?;
     let fonts = resources.load_fonts()?;
 
     'main_loop: loop {
